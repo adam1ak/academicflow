@@ -1,129 +1,124 @@
-import { useRef, useState } from "react";
-import { useFullscreen } from "../../../hooks/useFullscreen";
-import { FullscreenIcon, ExitFullscreenIcon } from "../../ui/FullscreenIcons";
-import AddSubjectModal from "../../plan/AddSubjectModal";
-import { useStatusStyles } from "../../../hooks/useStatusStyles";
-import DAGRender, { DAGRendererRef } from "./DAGRenderer";
-import { usePlan } from "../../../context/PlanContext";
-import Skeleton from "../../ui/Skeleton";
+import { useRef, useState } from "react"
+import { Download, Maximize2, Minimize2, Plus } from "lucide-react"
+import { useFullscreen } from "../../../hooks/useFullscreen"
+import AddSubjectModal from "../../plan/AddSubjectModal"
+import DAGRender, { DAGRendererRef } from "./DAGRenderer"
+import { usePlan } from "../../../context/PlanContext"
+import Skeleton from "../../ui/Skeleton"
+import Button from "../../ui/Button"
 
 export function DAGPanel() {
-  const dagRef = useRef<HTMLElement>(null)
-  const rendererRef = useRef<DAGRendererRef>(null)
-  const { isFullscreen, toggle } = useFullscreen(dagRef)
-  const { isLoadingDetails } = usePlan()
+    const dagRef = useRef<HTMLElement>(null)
+    const rendererRef = useRef<DAGRendererRef>(null)
+    const { isFullscreen, toggle } = useFullscreen(dagRef)
+    const { isLoadingDetails } = usePlan()
 
-  const [isModalOpen, setIsModalOpen] = useState<boolean>(false)
-  const [hoveredLegendStatus, setHoveredLegendStatus] = useState<"completed" | "ready" | "blocked" | null>(null)
-  const [showHint, setShowHint] = useState(true)
+    const [isModalOpen, setIsModalOpen] = useState(false)
+    const [hoveredLegendStatus, setHoveredLegendStatus] = useState<"completed" | "ready" | "blocked" | null>(null)
 
-  const { getStyles } = useStatusStyles()
+    return (
+        <>
+            {isModalOpen && <AddSubjectModal onClose={() => setIsModalOpen(false)} />}
 
-  return (
-    <>
-      {isModalOpen && <AddSubjectModal onClose={() => setIsModalOpen(false)} />}
-
-      <section ref={dagRef} className={`min-w-0 bg-bg border border-dim rounded-xl flex flex-col justify-between overflow-hidden ${isFullscreen ? "panel-full-screen" : "h-[450px] shrink-0"}`}>
-        <header className="flex items-center justify-between p-3.5 border-b border-dim bg-surface shrink-0">
-          <div>
-            <h2 className="text-sm font-semibold text-pri tracking-tight">Topic Dependency Graph</h2>
-            <p className="font-mono text-[10px] text-sec mt-0.5">Tap a node to explore</p>
-          </div>
-
-          <div className="flex items-center gap-3 flex-wrap">
-            <div className="hidden md:flex items-center gap-4">
-              <div
-                onMouseEnter={() => setHoveredLegendStatus("completed")}
-                onMouseLeave={() => setHoveredLegendStatus(null)}
-                className="flex items-center gap-1.5 cursor-pointer transition-all hover:brightness-125 select-none"
-              >
-                <div className={`w-2 h-2 rounded-full ${getStyles("completed").dot}`} />
-                <span className="font-mono text-[10px] text-sec">Completed</span>
-              </div>
-
-              <div
-                onMouseEnter={() => setHoveredLegendStatus("ready")}
-                onMouseLeave={() => setHoveredLegendStatus(null)}
-                className="flex items-center gap-1.5 cursor-pointer transition-all hover:brightness-125 select-none"
-              >
-                <div className={`w-2 h-2 rounded-full ${getStyles("ready").dot}`} />
-                <span className="font-mono text-[10px] text-sec">Ready</span>
-              </div>
-
-              <div
-                onMouseEnter={() => setHoveredLegendStatus("blocked")}
-                onMouseLeave={() => setHoveredLegendStatus(null)}
-                className="flex items-center gap-1.5 cursor-pointer transition-all hover:brightness-125 select-none"
-              >
-                <div className={`w-2 h-2 rounded-full ${getStyles("blocked").dot}`} />
-                <span className="font-mono text-[10px] text-sec">Blocked</span>
-              </div>
-            </div>
-
-            <button
-              onClick={() => setIsModalOpen(true)}
-              className="flex items-center gap-1.5 border border-accent-blue/45 bg-accent-blue/12 text-blue-soft hover:bg-accent-blue/22 transition-all font-mono rounded-md px-2.5 py-1 text-[11px] font-medium leading-none">
-              <span className="text-sm leading-1">
-                +
-              </span>
-              Add subject
-            </button>
-
-            <button
-              onClick={() => rendererRef.current?.exportPNG()}
-              className="border border-dim rounded-md text-sec text-sm px-2 py-1 hover:bg-white/5 transition-colors leading-none"
-              title="Export as PNG"
+            <section
+                ref={dagRef}
+                className={`min-w-0 bg-surface flex flex-col overflow-hidden ${
+                    isFullscreen ? "panel-full-screen" : "min-h-full"
+                }`}
             >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="w-3.5 h-3.5"
-              >
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                <polyline points="7 10 12 15 17 10" />
-                <line x1="12" y1="15" x2="12" y2="3" />
-              </svg>
-            </button>
+                <header className="flex flex-wrap items-center justify-between gap-3 px-4 md:px-6 py-4 border-b border-rule bg-paper shrink-0">
+                    <div>
+                        <h1 className="font-serif text-[22px] font-medium text-ink leading-tight">
+                            Prerequisite graph
+                        </h1>
+                        <p className="text-[12.5px] text-ink-secondary mt-0.5">
+                            Select a subject to inspect its prerequisite chain and actions
+                        </p>
+                    </div>
 
-            <button
-              onClick={toggle}
-              className="border border-dim rounded-md text-sec text-sm px-2 py-1 hover:bg-white/5 transition-colors leading-none ">
-              {isFullscreen ? <ExitFullscreenIcon /> : <FullscreenIcon />}
-            </button>
-          </div>
-        </header>
-        <div className="flex-1 min-h-0 flex flex-col">
-          {isLoadingDetails ? (
-            <Skeleton className="w-full h-full" />
-          ) : (
-            <>
-              {showHint && (
-                <div
-                  onClick={() => setShowHint(false)}
-                  className="sm:hidden mx-4 mt-2 px-3 py-2 rounded-lg flex items-center gap-2.5 cursor-pointer bg-hint-bg border border-hint-border hover:bg-hint-bg/80 transition-colors"
-                >
-                  <span>↺</span>
-                  <span className="text-xs flex-1 leading-snug text-hint-text">Best viewed in fullscreen landscape. Tap ⛶ or rotate your phone.</span>
-                  <span className="text-xs text-sec">✕</span>
+                    <div className="flex items-center gap-3 flex-wrap">
+                        <div className="hidden md:flex items-center gap-4 text-[12px] text-ink-secondary mr-1">
+                            <button
+                                type="button"
+                                onMouseEnter={() => setHoveredLegendStatus("completed")}
+                                onMouseLeave={() => setHoveredLegendStatus(null)}
+                                className="flex items-center gap-1.5 hover:text-ink transition-colors"
+                            >
+                                <span className="w-2.5 h-2.5 border border-status-done bg-status-done-bg inline-block" aria-hidden="true" />
+                                Completed
+                            </button>
+                            <button
+                                type="button"
+                                onMouseEnter={() => setHoveredLegendStatus("ready")}
+                                onMouseLeave={() => setHoveredLegendStatus(null)}
+                                className="flex items-center gap-1.5 hover:text-ink transition-colors"
+                            >
+                                <span className="w-2.5 h-2.5 border border-ink bg-paper inline-block" aria-hidden="true" />
+                                Active
+                            </button>
+                            <button
+                                type="button"
+                                onMouseEnter={() => setHoveredLegendStatus("blocked")}
+                                onMouseLeave={() => setHoveredLegendStatus(null)}
+                                className="flex items-center gap-1.5 hover:text-ink transition-colors"
+                            >
+                                <span className="w-2.5 h-2.5 border border-dashed border-ink-secondary inline-block" aria-hidden="true" />
+                                Blocked
+                            </button>
+                        </div>
+
+                        <Button
+                            variant="primary"
+                            size="sm"
+                            fullWidth={false}
+                            onClick={() => setIsModalOpen(true)}
+                        >
+                            <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                            Add subject
+                        </Button>
+
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            fullWidth={false}
+                            onClick={() => rendererRef.current?.exportPNG()}
+                            title="Export graph as PNG"
+                            aria-label="Export graph as PNG"
+                        >
+                            <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                        </Button>
+
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            fullWidth={false}
+                            onClick={toggle}
+                            title={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
+                            aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
+                        >
+                            {isFullscreen ? (
+                                <Minimize2 className="w-3.5 h-3.5" aria-hidden="true" />
+                            ) : (
+                                <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />
+                            )}
+                        </Button>
+                    </div>
+                </header>
+
+                <div className="flex-1 min-h-0 flex flex-col">
+                    {isLoadingDetails ? (
+                        <div className="p-6">
+                            <Skeleton className="w-full h-[360px]" />
+                        </div>
+                    ) : (
+                        <DAGRender
+                            ref={rendererRef}
+                            isFullscreen={isFullscreen}
+                            hoveredLegendStatus={hoveredLegendStatus}
+                        />
+                    )}
                 </div>
-              )}
-
-              <DAGRender
-                ref={rendererRef}
-                isFullscreen={isFullscreen}
-                hoveredLegendStatus={hoveredLegendStatus}
-              />
-            </>
-          )}
-        </div>
-      </section>
-    </>
-  );
+            </section>
+        </>
+    )
 }

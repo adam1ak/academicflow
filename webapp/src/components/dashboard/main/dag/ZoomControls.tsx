@@ -1,34 +1,49 @@
+import { Minus, Plus, RotateCcw } from "lucide-react"
+
 interface ZoomControlsProps {
-  zoom: number;
-  onZoomIn: () => void;
-  onZoomOut: () => void;
-  onReset: () => void;
+    zoom: number
+    onZoomIn: () => void
+    onZoomOut: () => void
+    onReset: () => void
 }
 
 export default function ZoomControls({ zoom, onZoomIn, onZoomOut, onReset }: ZoomControlsProps) {
-  return (
-    <div className="absolute bottom-4 right-4 z-10 flex items-center gap-2 bg-surface-hi/80 backdrop-blur-md border border-dim rounded-lg p-1 px-2 shadow-lg">
-      <button 
-        onClick={onZoomOut}
-        className="w-6 h-6 flex items-center justify-center text-sec hover:text-pri hover:bg-dim/50 rounded cursor-pointer transition-colors text-xs font-mono select-none bg-transparent border-0 outline-none"
-      >
-        -
-      </button>
-      <span className="text-[10px] font-mono font-bold text-sec w-10 text-center select-none">
-        {Math.round(zoom * 100)}%
-      </span>
-      <button 
-        onClick={onReset}
-        className="text-[9px] font-mono font-bold bg-dim/30 hover:bg-dim/60 text-pri px-2 py-0.5 rounded cursor-pointer transition-colors border-0 outline-none select-none"
-      >
-        Reset
-      </button>
-      <button 
-        onClick={onZoomIn}
-        className="w-6 h-6 flex items-center justify-center text-sec hover:text-pri hover:bg-dim/50 rounded cursor-pointer transition-colors text-xs font-mono select-none bg-transparent border-0 outline-none"
-      >
-        +
-      </button>
-    </div>
-  );
+    return (
+        <div
+            role="group"
+            aria-label="Graph zoom controls"
+            className="absolute bottom-3 right-3 z-10 flex items-center bg-surface border border-rule-strong rounded-[2px] shadow-sm"
+        >
+            <button
+                type="button"
+                onClick={onZoomOut}
+                className="w-8 h-8 flex items-center justify-center text-ink-secondary hover:text-ink hover:bg-paper transition-colors border-r border-rule"
+                aria-label="Zoom out"
+                title="Zoom out"
+            >
+                <Minus className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+            <span className="font-mono text-[12px] text-ink px-2.5 min-w-[50px] text-center select-none">
+                {Math.round(zoom * 100)}%
+            </span>
+            <button
+                type="button"
+                onClick={onZoomIn}
+                className="w-8 h-8 flex items-center justify-center text-ink-secondary hover:text-ink hover:bg-paper transition-colors border-l border-rule"
+                aria-label="Zoom in"
+                title="Zoom in"
+            >
+                <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+            <button
+                type="button"
+                onClick={onReset}
+                className="w-8 h-8 flex items-center justify-center text-ink-secondary hover:text-ink hover:bg-paper transition-colors border-l border-rule"
+                aria-label="Reset zoom"
+                title="Reset zoom"
+            >
+                <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+        </div>
+    )
 }
