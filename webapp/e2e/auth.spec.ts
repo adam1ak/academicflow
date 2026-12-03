@@ -9,18 +9,18 @@ test.describe('Authentication Flow E2E Tests', () => {
     })
 
     test('should successfully log in with valid credentials', async ({ page }) => {
-        await page.fill('#register-email', 'test@example.com')
-        await page.fill('#register-password', 'Password123!')
+        await page.fill('#login-email', 'test@example.com')
+        await page.fill('#login-password', 'Password123!')
 
         await page.click('button[type="submit"]')
 
-        await expect(page).toHaveURL(/.*#\/dashboard/, { timeout: 10000 })
+        await expect(page).toHaveURL(/.*\/dashboard/, { timeout: 10000 })
         await expect(page.locator('text=AcademicFlow').first()).toBeVisible({ timeout: 10000 })
     })
 
     test('should show error popup on invalid credentials', async ({ page }) => {
-        await page.fill('#register-email', 'test@example.com')
-        await page.fill('#register-password', 'WrongPassword123!')
+        await page.fill('#login-email', 'test@example.com')
+        await page.fill('#login-password', 'WrongPassword123!')
 
         await page.click('button[type="submit"]')
 

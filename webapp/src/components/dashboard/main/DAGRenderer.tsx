@@ -46,7 +46,10 @@ const DAGRenderer = forwardRef<DAGRendererRef, DAGRendererProps>(
         const [deletingSubject, setDeletingSubject] = useState<SubjectDetailResponse | null>(null)
         const [isDeleting, setIsDeleting] = useState(false)
 
-        const { zoom, setZoom, handleMouseDown, isDragging } = useDAGCanvasInteraction(containerNode)
+        const { zoom, setZoom, handleMouseDown, isDragging } = useDAGCanvasInteraction(
+            containerNode,
+            () => {}
+        )
 
         // Sync focus when navigated from Alerts ("Inspect in graph")
         useEffect(() => {

@@ -59,9 +59,9 @@ function App() {
 
   if (isChecking) {
     return (
-      <div className="h-screen w-screen bg-bg flex flex-col items-center justify-center gap-3">
-        <div className="w-6 h-6 border-2 border-accent-blue/30 border-t-accent-blue rounded-full animate-spin" />
-        <span className="font-mono text-xs text-sec tracking-wide">Verifying session...</span>
+      <div className="h-dvh w-screen bg-paper flex flex-col items-center justify-center gap-3">
+        <div className="w-5 h-5 border-2 border-rule border-t-ink rounded-full animate-spin" />
+        <span className="font-mono text-[12.5px] text-ink-secondary">Verifying session…</span>
       </div>
     )
   }

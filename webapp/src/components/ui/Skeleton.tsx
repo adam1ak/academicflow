@@ -5,7 +5,8 @@ interface SkeletonProps {
 export function Skeleton({ className = "" }: SkeletonProps) {
     return (
         <div
-            className={`bg-surface-hi/80 border border-dim rounded-xl skeleton-pulse ${className}`}
+            aria-hidden="true"
+            className={`bg-rule/45 border border-rule rounded-[2px] skeleton-pulse ${className}`}
         />
     )
 }

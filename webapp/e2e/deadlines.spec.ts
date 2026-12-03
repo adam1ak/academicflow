@@ -6,11 +6,11 @@ test.describe('Deadlines Managment E2E', () => {
         await page.evaluate(() => localStorage.clear())
         await page.reload()
 
-        await page.fill('#register-email', 'test@example.com')
-        await page.fill('#register-password', 'Password123!')
+        await page.fill('#login-email', 'test@example.com')
+        await page.fill('#login-password', 'Password123!')
         await page.click('button[type="submit"]')
 
-        await expect(page).toHaveURL(/.*#\/dashboard/, {
+        await expect(page).toHaveURL(/.*\/dashboard/, {
             timeout:
                 10000
         })
