@@ -1,83 +1,80 @@
 import { usePlanStats } from "../../../hooks/usePlanStats"
 import { usePlan } from "../../../context/PlanContext"
-import HealthRing from "../../ui/HealthRing"
 import Skeleton from "../../ui/Skeleton"
 
 function ScheduleHealth() {
     const { isLoadingDetails } = usePlan()
     const { scheduleHealth } = usePlanStats()
 
+    const rows = [
+        { label: "Load balance", weight: "40%", value: scheduleHealth.loadBalance },
+        { label: "Deadline spacing", weight: "35%", value: scheduleHealth.deadlineSpacing },
+        { label: "Prereq coverage", weight: "25%", value: scheduleHealth.prereqCoverage },
+    ]
+
+    const standingColor =
+        scheduleHealth.score >= 75
+            ? "text-status-done"
+            : scheduleHealth.score >= 50
+              ? "text-status-warn"
+              : "text-accent"
+
     return (
-        <section className="lg:order-first bg-surface border border-dim rounded-xl p-3.5">
-            <p className="font-mono text-[10px] uppercase tracking-widest text-sec mb-3">Schedule health</p>
+        <section className="px-4 md:px-6 py-5">
+            <h2 className="font-serif text-[22px] font-medium text-ink leading-tight mb-3">
+                Schedule health
+            </h2>
 
             {isLoadingDetails ? (
-                <div className="space-y-3">
-                    <div className="flex items-center gap-3.5">
-                        <Skeleton className="w-[52px] h-[52px] rounded-full" />
-                        <div className="flex-1 space-y-2">
-                            <Skeleton className="h-4 w-24" />
-                            <Skeleton className="h-3 w-36" />
-                        </div>
-                    </div>
-                    <Skeleton className="h-3 w-full" />
-                    <Skeleton className="h-3 w-full" />
-                    <Skeleton className="h-3 w-full" />
+                <div className="space-y-3 border-t border-rule-strong pt-4">
+                    <Skeleton className="h-9 w-32" />
+                    <Skeleton className="h-4 w-full" />
+                    <Skeleton className="h-4 w-full" />
+                    <Skeleton className="h-4 w-full" />
                 </div>
             ) : (
-                <>
-                    <div className="flex items-center gap-3.5 mb-4">
-                        <HealthRing value={scheduleHealth.score} className={scheduleHealth.textColorClass} />
-
-                        <div className="flex flex-col">
-                            <span className={`font-bold ${scheduleHealth.textColorClass} tracking-tight`}>{scheduleHealth.label}</span>
-                            <span className="text-xs text-sec mt-0.5">{scheduleHealth.description}</span>
+                <div className="border-t border-rule-strong pt-3.5">
+                    <div className="flex items-baseline justify-between gap-2">
+                        <div className="font-mono text-[32px] font-medium leading-none text-ink">
+                            {scheduleHealth.score}
+                            <span className="text-[14px] text-ink-secondary font-normal"> / 100</span>
                         </div>
+                        <span className={`text-[13px] font-medium ${standingColor}`}>
+                            {scheduleHealth.label}
+                        </span>
                     </div>
 
-                    <div className="space-y-2.5">
-                        <div>
-                            <div className="flex justify-between mb-1 font-mono">
-                                <span className="text-[10px] text-slate-400 uppercase">Load Balance</span>
-                                <span className={`text-[10px] font-medium ${scheduleHealth.loadColor.text}`}>{scheduleHealth.loadBalance}%</span>
-                            </div>
-                            <div className="h-0.5 bg-surface-progress rounded-full overflow-hidden">
-                                <div 
-                                    className={`h-full rounded-full ${scheduleHealth.loadColor.bg}`}
-                                    style={{ width: `${scheduleHealth.loadBalance}%` }}
-                                ></div>
-                            </div>
-                        </div>
+                    <p className="text-[13px] text-ink-secondary mt-2 mb-4 leading-relaxed">
+                        {scheduleHealth.description}. Weighted score of weekly balance, deadline spacing, and prerequisite coverage.
+                    </p>
 
-                        <div>
-                            <div className="flex justify-between mb-1 font-mono">
-                                <span className="text-[10px] text-slate-400 uppercase">Deadline Spacing</span>
-                                <span className={`text-[10px] font-medium ${scheduleHealth.spacingColor.text}`}>{scheduleHealth.deadlineSpacing}%</span>
-                            </div>
-                            <div className="h-0.5 bg-surface-progress rounded-full overflow-hidden">
-                                <div 
-                                    className={`h-full rounded-full ${scheduleHealth.spacingColor.bg}`}
-                                    style={{ width: `${scheduleHealth.deadlineSpacing}%` }}
-                                ></div>
-                            </div>
-                        </div>
-
-                        <div>
-                            <div className="flex justify-between mb-1 font-mono">
-                                <span className="text-[10px] text-slate-400 uppercase">Prereq Coverage</span>
-                                <span className={`text-[10px] font-medium ${scheduleHealth.prereqColor.text}`}>{scheduleHealth.prereqCoverage}%</span>  
-                            </div>
-                            <div className="h-0.5 bg-surface-progress rounded-full overflow-hidden">
-                                <div 
-                                    className={`h-full rounded-full ${scheduleHealth.prereqColor.bg}`}
-                                    style={{ width: `${scheduleHealth.prereqCoverage}%` }}
-                                ></div>
-                            </div>
-                        </div>
+                    <div className="space-y-3">
+                        {rows.map((row) => {
+                            const isLow = row.value < 75
+                            return (
+                                <div
+                                    key={row.label}
+                                    className="grid grid-cols-[155px_1fr_42px] gap-2.5 items-center text-[13px]"
+                                >
+                                    <span className="text-ink">
+                                        {row.label}{" "}
+                                        <span className="text-[12px] text-ink-secondary">({row.weight})</span>
+                                    </span>
+                                    <div className="h-[5px] bg-rule overflow-hidden">
+                                        <div
+                                            className={`h-full ${isLow ? "bg-status-warn" : "bg-ink"}`}
+                                            style={{ width: `${row.value}%` }}
+                                        />
+                                    </div>
+                                    <span className="font-mono text-[12.5px] text-right text-ink">
+                                        {row.value}%
+                                    </span>
+                                </div>
+                            )
+                        })}
                     </div>
-                </>
+                </div>
             )}
-
         </section>
     )
 }

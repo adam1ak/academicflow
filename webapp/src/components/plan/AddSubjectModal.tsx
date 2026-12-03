@@ -1,55 +1,65 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react"
+import { X } from "lucide-react"
+import { useForm, useFieldArray } from "react-hook-form"
+import { z } from "zod"
+import { zodResolver } from "@hookform/resolvers/zod"
 import DependentsSelect from "./DependentsSelect"
 import GanttPreviewBar from "../ui/GanttPreviewBar"
 import InputField from "../ui/InputField"
 import ModalOverlay from "../ui/ModalOverlay"
-import { usePlan } from "../../context/PlanContext";
-import { useAddSubjectMutation } from "../../hooks/queries/useAddSubjectMutation";
-import { useForm, useFieldArray } from "react-hook-form"
-import { z } from "zod"
-import { zodResolver } from "@hookform/resolvers/zod"
+import Button from "../ui/Button"
+import { usePlan } from "../../context/PlanContext"
+import { useAddSubjectMutation } from "../../hooks/queries/useAddSubjectMutation"
 
 const subjectSchema = z.object({
     name: z.string().min(1, "Subject name is required").max(100),
     classroom: z.string(),
     field: z.string(),
-    duration: z.number().min(1, "Duration must be at least 1 week").max(12, "Duration cannot exceed 12 weeks"),
-    dependents: z.array(z.object({
-        id: z.number(),
-        name: z.string()
-    }))
+    duration: z
+        .number({ error: "Enter a valid number of weeks" })
+        .min(1, "Duration must be at least 1 week")
+        .max(12, "Duration cannot exceed 12 weeks"),
+    dependents: z.array(
+        z.object({
+            id: z.number(),
+            name: z.string(),
+        })
+    ),
 })
 
 type SubjectFormData = z.infer<typeof subjectSchema>
 
 function AddSubjectModal({ onClose }: { onClose: () => void }) {
     const { activePlanId, subjects } = usePlan()
-    const [apiError, setApiError] = useState<string>("")
-
+    const [apiError, setApiError] = useState("")
     const addSubjectMutation = useAddSubjectMutation(activePlanId)
 
-    const { register, handleSubmit, control, watch, reset, formState: { errors } } = useForm<SubjectFormData>({
+    const {
+        register,
+        handleSubmit,
+        control,
+        watch,
+        reset,
+        formState: { errors },
+    } = useForm<SubjectFormData>({
         resolver: zodResolver(subjectSchema),
         defaultValues: {
             name: "",
             classroom: "",
             field: "General",
-            duration: 1,
-            dependents: []
-        }
+            duration: 2,
+            dependents: [],
+        },
     })
 
-    const { replace }= useFieldArray({
-        control,
-        name: "dependents"
-    })
-
+    const { replace } = useFieldArray({ control, name: "dependents" })
     const watchedDuration = watch("duration")
     const watchedDependents = watch("dependents")
 
-    const selectedDepIds = useMemo(() => {
-        return (watchedDependents || []).map(f => f.id)
-    }, [watchedDependents])
+    const selectedDepIds = useMemo(
+        () => (watchedDependents || []).map((f) => f.id),
+        [watchedDependents]
+    )
 
     useEffect(() => {
         reset()
@@ -57,137 +67,128 @@ function AddSubjectModal({ onClose }: { onClose: () => void }) {
     }, [reset])
 
     const handleDepsChange = (nextIds: number[]) => {
-        const nextFields = nextIds.map(id => {
-            const sub = subjects.find(s => s.id === id)
+        const nextFields = nextIds.map((id) => {
+            const sub = subjects.find((s) => s.id === id)
             return { id, name: sub ? sub.name : "" }
         })
         replace(nextFields)
     }
 
-    const onSubmitForm = async (data: SubjectFormData) => {
+    const onSubmitForm = (data: SubjectFormData) => {
         if (!activePlanId) {
             setApiError("Active plan context missing")
             return
         }
 
         setApiError("")
-        const selectedSubjectsNames = data.dependents.map(d => d.name)
-
-        addSubjectMutation.mutate({
-            name: data.name.trim(),
-            field: data.field.trim() || "General",
-            duration: data.duration,
-            classroom: data.classroom.trim() || null,
-            dependents: selectedSubjectsNames
-        }, {
-            onSuccess: () => {
-                onClose()
+        addSubjectMutation.mutate(
+            {
+                name: data.name.trim(),
+                field: data.field.trim() || "General",
+                duration: data.duration,
+                classroom: data.classroom.trim() || null,
+                dependents: data.dependents.map((d) => d.name),
             },
-            onError: (error: any) => {
-                const backendError = error.response?.data?.detail
-                setApiError(backendError || "Api error")
+            {
+                onSuccess: () => onClose(),
+                onError: (error: unknown) => {
+                    const detail = (error as { response?: { data?: { detail?: string } } })?.response?.data?.detail
+                    setApiError(detail || "Failed to add subject")
+                },
             }
-        })
+        )
     }
 
     return (
-        <ModalOverlay onClose={onClose} className="h-full max-h-[650px]" ariaLabel="Add subject">
-            <form onSubmit={handleSubmit(onSubmitForm)} className="flex flex-col h-full overflow-hidden">
-                <div className="flex items-start justify-between border-b border-dim shrink-0 px-6 p-4">
-                    <div>
-                        <p className="text-sm tracking-tight text-slate-100 font-semibold">Add Subject</p>
-                        <p className="font-mono text-[10px] text-sec">New node · dependency graph
-                        </p>
-                    </div>
+        <ModalOverlay onClose={onClose} className="max-h-[90dvh]" ariaLabel="Add Subject">
+            <form onSubmit={handleSubmit(onSubmitForm)} noValidate className="flex flex-col max-h-[90dvh] overflow-hidden">
+                <div className="flex items-center justify-between border-b border-rule bg-paper shrink-0 px-5 py-3.5">
+                    <h2 className="font-serif text-[20px] font-medium text-ink">Add Subject</h2>
                     <button
                         type="button"
                         aria-label="Close modal"
                         onClick={onClose}
                         disabled={addSubjectMutation.isPending}
-                        className="w-7 h-7 flex items-center justify-center text-sec hover:text-pri leading-none transition-colors cursor-pointer"
-                    >✕</button>
+                        className="p-1 text-ink-secondary hover:text-ink transition-colors"
+                    >
+                        <X className="w-4 h-4" aria-hidden="true" />
+                    </button>
                 </div>
 
-                <div className="flex-1 overflow-y-auto px-6 pt-6 space-y-4">
-                    <div className="flex gap-3 w-full">
-                        <div className="flex-1">
-                            <InputField
-                                id="subject-name"
-                                label="subject name"
-                                placeholder="e.g. Algorithms"
-                                hasError={!!errors.name}
-                                {...register("name")}
-                            />
-                        </div>
-
-                        <div className="flex-1">
-                            <InputField
-                                id="classroom"
-                                label="classroom"
-                                placeholder="e.g. Room 452"
-                                {...register("classroom")}
-                            />
-                        </div>
+                <div className="flex-1 overflow-y-auto px-5 py-5 space-y-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <InputField
+                            id="subject-name"
+                            label="Subject name"
+                            placeholder="e.g. Algorithms"
+                            errorMessage={errors.name?.message}
+                            {...register("name")}
+                        />
+                        <InputField
+                            id="classroom"
+                            label="Classroom"
+                            placeholder="e.g. Room C-204"
+                            {...register("classroom")}
+                        />
                     </div>
 
                     <InputField
                         id="field"
                         label="Field"
-                        placeholder="e.g. Algorithms"
+                        placeholder="e.g. Computer Science"
                         {...register("field")}
                     />
 
-                    <div className="flex flex-col">
-                        <p className="af-label">Semestr timeline</p>
+                    <div>
                         <InputField
                             id="duration"
-                            label="Duration (weeks, max 12)"
+                            label="Duration (weeks, 1–12)"
                             type="number"
                             min={1}
                             max={12}
-                            placeholder="e.g. 1"
-                            hasError={!!errors.duration}
-                            labelClassName="font-mono text-mut text-[9px] mb-1.5 uppercase tracking-widest"
+                            errorMessage={errors.duration?.message}
                             {...register("duration", { valueAsNumber: true })}
                         />
-
-                        <GanttPreviewBar
-                            start={1}
-                            duration={watchedDuration || 1} />
+                        <GanttPreviewBar start={1} duration={watchedDuration || 1} />
                     </div>
 
-                    <DependentsSelect
-                        subjects={subjects}
-                        selectedIds={selectedDepIds}
-                        onSelectedIdsChange={handleDepsChange}
-                    />
+                    <div className="pt-2">
+                        <DependentsSelect
+                            subjects={subjects}
+                            selectedIds={selectedDepIds}
+                            onSelectedIdsChange={handleDepsChange}
+                        />
+                    </div>
 
                     {apiError && (
-                        <div className="p-2.5 bg-accent-red/10 border border-accent-red/30 rounded-lg">
-                            <p className="text-accent-red font-mono text-[10px] text-center leading-normal">{apiError}</p>
+                        <div
+                            role="alert"
+                            className="p-3 border border-status-danger border-l-[3px] bg-status-danger-bg text-status-danger text-[13px] rounded-[2px]"
+                        >
+                            {apiError}
                         </div>
                     )}
                 </div>
 
-                <div className="flex font-sf border-t border-dim shrink-0 gap-2 px-6 py-4">
-                    <button
-                        type="button"
+                <div className="flex justify-end gap-2 border-t border-rule bg-paper shrink-0 px-5 py-3">
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        fullWidth={false}
                         onClick={onClose}
                         disabled={addSubjectMutation.isPending}
-                        className="flex-1 py-2.5 rounded-lg border border-dim text-sec text-sm outline-none hover:border-white/20 hover:text-pri transition-colors cursor-pointer">
-                        Cancel
-                    </button>
-
-                    <button
-                        type="submit"
-                        disabled={addSubjectMutation.isPending}
-                        className={`flex-1 py-2.5 rounded-lg border border-dim text-white text-sm font-semibold transition-colors outline-none ${addSubjectMutation.isPending
-                            ? "bg-btn-blue/50 text-white/50 cursor-not-allowed border-dim/50"
-                            : "bg-btn-blue hover:bg-btn-blue-hover cursor-pointer"
-                            }`}
                     >
-                        {addSubjectMutation.isPending ? "Adding..." : "Add subject"}
-                    </button>
+                        Cancel
+                    </Button>
+                    <Button
+                        type="submit"
+                        variant="primary"
+                        size="sm"
+                        fullWidth={false}
+                        disabled={addSubjectMutation.isPending}
+                    >
+                        {addSubjectMutation.isPending ? "Adding…" : "Add Subject"}
+                    </Button>
                 </div>
             </form>
         </ModalOverlay>

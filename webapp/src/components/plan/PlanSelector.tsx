@@ -1,4 +1,5 @@
-import React from "react"
+import React, { useEffect } from "react"
+import { Plus } from "lucide-react"
 import PlanSelectorItem from "./PlanSelectorItem"
 import { usePlan } from "../../context/PlanContext"
 import { PlanData } from "../../types/plan"
@@ -9,43 +10,73 @@ interface PlanSelectorProps {
     createPlanModal: () => void
     onEditPlan: (plan: PlanData) => void
     onDeletePlan: (plan: PlanData) => void
-    position: { top: number, right: number }
+    position: { top: number; left: number }
     innerRef: React.RefObject<HTMLDivElement | null>
 }
 
-function PlanSelector({ isOpen, onClose, createPlanModal, onEditPlan, onDeletePlan, position, innerRef }: PlanSelectorProps) {
-
+function PlanSelector({
+    isOpen,
+    onClose,
+    createPlanModal,
+    onEditPlan,
+    onDeletePlan,
+    position,
+    innerRef,
+}: PlanSelectorProps) {
     const { plans, activePlanId, setActivePlanId } = usePlan()
 
-    if (!isOpen) return null;
+    useEffect(() => {
+        if (!isOpen) return
+        const handleKey = (e: KeyboardEvent) => {
+            if (e.key === "Escape") onClose()
+        }
+        window.addEventListener("keydown", handleKey)
+        return () => window.removeEventListener("keydown", handleKey)
+    }, [isOpen, onClose])
+
+    if (!isOpen) return null
+
     return (
         <div
             ref={innerRef}
-            style={{ top: position.top, right: position.right }}
-            className="fixed z-999 w-[285px] bg-surface-hi border border-hi overflow-hidden rounded-lg shadow-lg">
-            {plans.map((plan) => (
-                <PlanSelectorItem
-                    key={plan.id}
-                    plan={plan}
-                    isActive={plan.id === activePlanId}
-                    onSelect={() => {
-                        setActivePlanId(plan.id)
-                        onClose()
-                    }}
-                    onEdit={() => {
-                        onEditPlan(plan)
-                        onClose()
-                    }}
-                    onDelete={() => {
-                        onDeletePlan(plan)
-                        onClose()
-                    }}
-                />
-            ))}
+            role="menu"
+            aria-label="Study plans"
+            style={{ top: position.top, left: Math.max(8, Math.min(position.left, window.innerWidth - 308)) }}
+            className="fixed z-50 w-[300px] max-w-[calc(100vw-16px)] bg-surface border border-rule-strong rounded-[2px] shadow-lg overflow-hidden"
+        >
+            <div className="max-h-[300px] overflow-y-auto">
+                {plans.length === 0 ? (
+                    <p className="px-3.5 py-4 text-[13px] text-ink-secondary">No study plans yet.</p>
+                ) : (
+                    plans.map((plan) => (
+                        <PlanSelectorItem
+                            key={plan.id}
+                            plan={plan}
+                            isActive={plan.id === activePlanId}
+                            onSelect={() => {
+                                setActivePlanId(plan.id)
+                                onClose()
+                            }}
+                            onEdit={() => {
+                                onEditPlan(plan)
+                                onClose()
+                            }}
+                            onDelete={() => {
+                                onDeletePlan(plan)
+                                onClose()
+                            }}
+                        />
+                    ))
+                )}
+            </div>
 
-            <button onClick={createPlanModal} className="flex gap-1 items-center justify-center w-full text-[12px] text-sec font-sf font-medium py-2 hover:bg-[rgba(74,126,255,0.07)] hover:text-hint-text">
-                <span className="text-xs leading-0">+</span>
-                New Schedule
+            <button
+                type="button"
+                onClick={createPlanModal}
+                className="flex gap-1.5 items-center justify-center w-full text-[13px] text-ink font-medium py-2.5 bg-paper hover:bg-surface border-t border-rule transition-colors"
+            >
+                <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                New study plan
             </button>
         </div>
     )

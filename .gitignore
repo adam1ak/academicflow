@@ -12,3 +12,12 @@ node_modules/
 .coverage.*
 htmlcov/
 .pytest_cache/
+
+# Local AI & design workflow files (excluded from repository)
+.agent/
+.agents/
+.impeccable/
+PROMPT_FR.md
+PRODUCT.md
+DESIGN.md
+skills-lock.json

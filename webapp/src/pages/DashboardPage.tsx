@@ -1,15 +1,16 @@
 import AppNavbar from "../components/layout/AppNavbar"
-import { DashboardShell, Sidebar } from "../components/dashboard"
+import { DashboardShell } from "../components/dashboard"
 import DashboardMainView from "../components/dashboard/main/DashboardMainView"
+import { DashboardViewProvider } from "../context/DashboardViewContext"
 
 function DashboardPage() {
-
     return (
-        <DashboardShell
-            navbar={<AppNavbar />}
-            mainContent={<DashboardMainView />}
-            sidebarContent={<Sidebar />}
-        />
+        <DashboardViewProvider>
+            <DashboardShell
+                navbar={<AppNavbar />}
+                mainContent={<DashboardMainView />}
+            />
+        </DashboardViewProvider>
     )
 }
 

@@ -1,55 +1,69 @@
 import React, { useEffect, useMemo, useState } from "react"
+import { X } from "lucide-react"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 import { zodResolver } from "@hookform/resolvers/zod"
 import api from "../../api/client"
 import InputField from "../ui/InputField"
 import ModalOverlay from "../ui/ModalOverlay"
+import Button from "../ui/Button"
 
 interface CreatePlanModalProps {
     onClose: () => void
     onSuccess: (planId: number) => void
 }
 
-const ACCENT_COLORS = [
-    { id: "purple", color: "var(--color-accent-purple)", glow: "var(--color-accent-purple-glow)" },
-    { id: "green", color: "var(--color-accent-green)", glow: "var(--color-accent-green-glow)" },
-    { id: "blue", color: "var(--color-accent-blue)", glow: "var(--color-accent-blue-glow)" },
-    { id: "amber", color: "var(--color-accent-amber)", glow: "var(--color-accent-amber-glow)" },
-    { id: "amber-light", color: "var(--color-accent-amber-light)", glow: "var(--color-accent-amber-light-glow)" },
-    { id: "red", color: "var(--color-accent-red)", glow: "var(--color-accent-red-glow)" },
-    { id: "pink", color: "var(--color-accent-pink)", glow: "var(--color-accent-pink-glow)" },
-    { id: "teal", color: "var(--color-accent-teal)", glow: "var(--color-accent-teal-glow)" }
+const PLAN_ACCENT_COLORS = [
+    { id: "red", label: "Vermilion", color: "var(--color-accent)" },
+    { id: "blue", label: "Cobalt", color: "var(--color-accent-blue)" },
+    { id: "green", label: "Forest", color: "var(--color-accent-green)" },
+    { id: "teal", label: "Petrol", color: "var(--color-accent-teal)" },
+    { id: "amber", label: "Ochre", color: "var(--color-accent-amber)" },
+    { id: "purple", label: "Iris", color: "var(--color-accent-purple)" },
 ]
 
 const createPlanSchema = z.object({
-    name: z.string().min(1, "Schedule name is required").max(50, "Name is too long"),
-    semester: z.string().min(1, "Required"),
-    max_concurrent: z.number().min(1, "Min 1 subject").max(10, "Max 10 subjects"),
-    start_date: z.string().min(1, "Start date is required").refine((val) => {
-        const inputYear = new Date(val).getFullYear()
-        const currentYear = new Date().getFullYear()
-
-        return inputYear >= currentYear && inputYear <= currentYear + 2
-    }, { message: "Year must be current or within next 2 years" }),
-    accent_color: z.string().min(1, "Required")
+    name: z.string().min(1, "Plan name is required").max(50, "Name is too long"),
+    semester: z.string().min(1, "Semester is required"),
+    max_concurrent: z
+        .number({ error: "Enter a number between 1 and 10" })
+        .min(1, "Minimum 1 subject")
+        .max(10, "Maximum 10 subjects"),
+    start_date: z
+        .string()
+        .min(1, "Start date is required")
+        .refine(
+            (val) => {
+                const inputYear = new Date(val).getFullYear()
+                const currentYear = new Date().getFullYear()
+                return inputYear >= currentYear && inputYear <= currentYear + 2
+            },
+            { message: "Year must be current or within next 2 years" }
+        ),
+    accent_color: z.string().min(1, "Required"),
 })
 
 type CreatePlanFormData = z.infer<typeof createPlanSchema>
 
 function CreatePlanModal({ onClose, onSuccess }: CreatePlanModalProps) {
-    const [apiError, setApiError] = useState<string>("")
-    const [isSubmitting, setIsSubmitting] = useState<boolean>(false)
+    const [apiError, setApiError] = useState("")
+    const [isSubmitting, setIsSubmitting] = useState(false)
 
-    const { register, handleSubmit, setValue, watch, formState: { errors } } = useForm<CreatePlanFormData>({
+    const {
+        register,
+        handleSubmit,
+        setValue,
+        watch,
+        formState: { errors },
+    } = useForm<CreatePlanFormData>({
         resolver: zodResolver(createPlanSchema),
         defaultValues: {
             name: "",
             semester: "",
-            max_concurrent: 6,
+            max_concurrent: 4,
             start_date: new Date().toISOString().split("T")[0],
-            accent_color: "purple"
-        }
+            accent_color: "red",
+        },
     })
 
     const watchedColorId = watch("accent_color")
@@ -57,17 +71,14 @@ function CreatePlanModal({ onClose, onSuccess }: CreatePlanModalProps) {
     const semesterOptions = useMemo(() => {
         const options = []
         const now = new Date()
-        const currentYear = now.getFullYear()
         let isFall = now.getMonth() >= 8
-        let targetYear = currentYear
-
+        let targetYear = now.getFullYear()
         for (let i = 0; i < 4; i++) {
             const shortYear = String(targetYear).slice(-2)
-            const value = isFall ? `fall${shortYear}` : `spr${shortYear}`
-            const label = isFall ? `Fall ${targetYear}` : `Spring ${targetYear}`
-
-            options.push({ value, label })
-
+            options.push({
+                value: isFall ? `fall${shortYear}` : `spr${shortYear}`,
+                label: isFall ? `Fall ${targetYear}` : `Spring ${targetYear}`,
+            })
             if (isFall) {
                 isFall = false
                 targetYear++
@@ -84,50 +95,21 @@ function CreatePlanModal({ onClose, onSuccess }: CreatePlanModalProps) {
         }
     }, [semesterOptions, setValue])
 
-    useEffect(() => {
-        const handleKeyDown = (e: KeyboardEvent) => {
-            if (e.key === "Escape") onClose()
-        }
-        window.addEventListener("keydown", handleKeyDown)
-        return () => window.removeEventListener("keydown", handleKeyDown)
-    }, [onClose])
-
-    const onSubmitForm = async (data: CreatePlanFormData) => {
-        setIsSubmitting(true)
-        setApiError("")
-        try {
-            const response = await api.post("/api/v1/plans", data)
-            const newPlanId = response.data.id
-
-            onSuccess(newPlanId)
-            onClose()
-        } catch (error: any) {
-            const backendError = error.response?.data?.detail
-            setApiError(backendError || "Failed to compile schedule architecture")
-        } finally {
-            setIsSubmitting(false)
-        }
-    }
-
     const dateBounds = useMemo(() => {
         const currentYear = new Date().getFullYear()
-
         return {
             min: `${currentYear}-01-01`,
-            max: `${currentYear + 2}-12-31`
+            max: `${currentYear + 2}-12-31`,
         }
     }, [])
 
     const handleDateAutofix = (e: React.FocusEvent<HTMLInputElement>) => {
         const value = e.target.value
         if (!value) return
-
         const parts = value.split("-")
-        const typedYear = parseInt(parts[0])
-
-        const minYear = parseInt(dateBounds.min.split("-")[0])
-        const maxYear = parseInt(dateBounds.max.split("-")[0])
-
+        const typedYear = parseInt(parts[0], 10)
+        const minYear = parseInt(dateBounds.min.split("-")[0], 10)
+        const maxYear = parseInt(dateBounds.max.split("-")[0], 10)
         if (typedYear < minYear) {
             parts[0] = String(minYear)
             setValue("start_date", parts.join("-"))
@@ -137,134 +119,127 @@ function CreatePlanModal({ onClose, onSuccess }: CreatePlanModalProps) {
         }
     }
 
+    const onSubmitForm = async (data: CreatePlanFormData) => {
+        setIsSubmitting(true)
+        setApiError("")
+        try {
+            const response = await api.post("/api/v1/plans", data)
+            onSuccess(response.data.id)
+            onClose()
+        } catch (error: unknown) {
+            const detail = (error as { response?: { data?: { detail?: string } } })?.response?.data?.detail
+            setApiError(detail || "Failed to create study plan")
+        } finally {
+            setIsSubmitting(false)
+        }
+    }
+
     return (
-        <ModalOverlay onClose={onClose} className={`h-full ${apiError ? "max-h-[520px]" : "max-h-[450px]"}`} ariaLabel="Create plan">
-            <form onSubmit={handleSubmit(onSubmitForm)} className="flex flex-col h-full overflow-hidden">
-                <div className="flex items-start justify-between border-b border-dim shrink-0 px-6 p-4">
-                    <div>
-                        <p className="text-sm tracking-tight text-slate-100 font-semibold">New Schedule</p>
-                        <p className="font-mono text-[10px] text-sec">Create a study plan · semester scope
-                        </p>
-                    </div>
+        <ModalOverlay onClose={onClose} ariaLabel="New Study Plan">
+            <form onSubmit={handleSubmit(onSubmitForm)} noValidate className="flex flex-col max-h-[90dvh] overflow-hidden">
+                <div className="flex items-center justify-between border-b border-rule bg-paper shrink-0 px-5 py-3.5">
+                    <h2 className="font-serif text-[20px] font-medium text-ink">New Study Plan</h2>
                     <button
                         type="button"
                         aria-label="Close modal"
                         onClick={onClose}
-                        className="w-7 h-7 flex items-center justify-center text-sec hover:text-pri leading-none transition-colors cursor-pointer"
-                    >✕</button>
+                        disabled={isSubmitting}
+                        className="p-1 text-ink-secondary hover:text-ink transition-colors"
+                    >
+                        <X className="w-4 h-4" aria-hidden="true" />
+                    </button>
                 </div>
 
-                <div className="flex-1 overflow-y-auto px-6 pt-6 space-y-4">
-                    <div className="flex gap-3 w-full">
-                        <div className="flex-1">
-                            <InputField
-                                id="ns-name"
-                                label="schedule name"
-                                placeholder="e.g. Plan B"
-                                hasError={!!errors.name}
-                                {...register("name")}
-                            />
-                        </div>
+                <div className="flex-1 overflow-y-auto px-5 py-5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <InputField
+                            id="cp-name"
+                            label="Plan name"
+                            placeholder="e.g. Computer Science"
+                            errorMessage={errors.name?.message}
+                            {...register("name")}
+                        />
 
-                        <div className="flex flex-col flex-[1.5]">
-                            <label htmlFor="semestr-select" className="af-label">semestr</label>
+                        <div className="flex flex-col mb-4">
+                            <label htmlFor="cp-semester" className="af-label">
+                                Semester
+                            </label>
                             <select
-                                id="semestr-select"
-                                className="input-af capitalize cursor-pointer"
+                                id="cp-semester"
+                                className="input-af cursor-pointer"
                                 {...register("semester")}
                             >
-                                {semesterOptions.map((option) => (
-                                    <option
-                                        key={option.value}
-                                        value={option.value}
-                                        className="bg-surface-hi text-pri"
-                                    >
-                                        {option.label}
+                                {semesterOptions.map((opt) => (
+                                    <option key={opt.value} value={opt.value}>
+                                        {opt.label}
                                     </option>
                                 ))}
                             </select>
                         </div>
                     </div>
 
-                    <div className="flex gap-3 w-full">
-                        <div className="flex-1">
-                            <InputField
-                                id="ns-concurrent"
-                                label="max concurrent"
-                                placeholder="6"
-                                type="number"
-                                min={1}
-                                max={10}
-                                hasError={!!errors.max_concurrent}
-                                {...register("max_concurrent", { valueAsNumber: true })}
-                            />
-                        </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <InputField
+                            id="cp-max"
+                            label="Max concurrent subjects (1–10)"
+                            type="number"
+                            min={1}
+                            max={10}
+                            errorMessage={errors.max_concurrent?.message}
+                            {...register("max_concurrent", { valueAsNumber: true })}
+                        />
 
-                        <div className="flex-1">
-                            <InputField
-                                id="ns-start-date"
-                                label="start date"
-                                type="date"
-                                min={dateBounds.min}
-                                max={dateBounds.max}
-                                hasError={!!errors.start_date}
-                                {...register("start_date", { onBlur: handleDateAutofix })}
-                            />
-                        </div>
+                        <InputField
+                            id="cp-start"
+                            label="Start date"
+                            type="date"
+                            min={dateBounds.min}
+                            max={dateBounds.max}
+                            errorMessage={errors.start_date?.message}
+                            {...register("start_date")}
+                            onBlur={handleDateAutofix}
+                        />
                     </div>
 
-                    <div>
-                        <label className="af-label">Accent Color</label>
-                        <div className="mt-1 flex gap-2.5 items-center">
-                            {ACCENT_COLORS.map((colorObj) => {
-                                const isSelected = colorObj.id === watchedColorId
-
+                    <div className="mb-2">
+                        <span className="af-label block">Plan color marker</span>
+                        <div className="flex items-center gap-2.5 mt-1">
+                            {PLAN_ACCENT_COLORS.map((c) => {
+                                const isSelected = watchedColorId === c.id
                                 return (
                                     <button
-                                        key={colorObj.id}
+                                        key={c.id}
                                         type="button"
-                                        onClick={() => setValue("accent_color", colorObj.id)}
-                                        className={`w-7 h-7 rounded-full border-2 border-transparent transition-all duration-200 cursor-pointer ${isSelected
-                                            ? "scale-[1.2] border-2"
-                                            : "hover:scale-[1.1]"
-                                            }`}
-                                        style={{
-                                            background: colorObj.color,
-                                            boxShadow: isSelected ? `0 0 14px ${colorObj.glow}73` : "none",
-                                            borderColor: isSelected ? "rgba(0, 0, 0, 0.50)" : undefined
-                                        }}
+                                        aria-label={c.label}
+                                        aria-pressed={isSelected}
+                                        onClick={() => setValue("accent_color", c.id)}
+                                        className={`w-6 h-6 rounded-[2px] border transition-transform ${
+                                            isSelected ? "border-rule-strong ring-2 ring-ink ring-offset-2" : "border-rule"
+                                        }`}
+                                        style={{ backgroundColor: c.color }}
                                     />
                                 )
                             })}
                         </div>
                     </div>
+
                     {apiError && (
-                        <div className="p-2.5 bg-red-500/10 border border-red-500/30 rounded-lg font-mono text-[10px] text-red-400 text-center">
+                        <div
+                            role="alert"
+                            className="mt-4 p-3 border border-status-danger border-l-[3px] bg-status-danger-bg text-status-danger text-[13px] rounded-[2px]"
+                        >
                             {apiError}
                         </div>
                     )}
-
                 </div>
 
-                <div className="flex font-sf border-t border-dim shrink-0 gap-2 px-6 py-4">
-                    <button
-                        type="button"
-                        onClick={onClose}
-                        disabled={isSubmitting}
-                        className="flex-1 py-2.5 rounded-lg border border-dim text-sec text-sm outline-none hover:border-white/20 hover:text-pri transition-colors cursor-pointer">
+                <div className="flex justify-end gap-2 border-t border-rule bg-paper shrink-0 px-5 py-3">
+                    <Button variant="ghost" size="sm" fullWidth={false} onClick={onClose} disabled={isSubmitting}>
                         Cancel
-                    </button>
-
-                    <button
-                        type="submit"
-                        disabled={isSubmitting}
-                        className={`flex-1 py-2.5 rounded-lg border border-dim text-white text-sm font-semibold transition-colors outline-none ${isSubmitting
-                            ? "bg-btn-blue/50 text-white/50 cursor-not-allowed border-dim/50"
-                            : "bg-btn-blue hover:bg-btn-blue-hover cursor-pointer"
-                            }`}
-                    >
-                        {isSubmitting ? "Creating..." : "Create Schedule"}
-                    </button>
+                    </Button>
+                    <Button type="submit" variant="primary" size="sm" fullWidth={false} disabled={isSubmitting}>
+                        {isSubmitting ? "Creating…" : "Create plan"}
+                    </Button>
                 </div>
             </form>
         </ModalOverlay>
