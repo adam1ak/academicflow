@@ -4,7 +4,7 @@ AcademicFlow is an academic planning and decision-support web application design
 
 ## Overview
 
-![AcademicFlow Dashboard](https://github.com/user-attachments/assets/495ad913-d61a-47b0-9e81-beaaaeb5410b)
+![AcademicFlow Now View](https://github.com/user-attachments/assets/fb4aaf11-ff1b-40fd-bba9-8bc207aa0fa6)
 
 ## Live Deployment
 
@@ -16,13 +16,15 @@ AcademicFlow is an academic planning and decision-support web application design
 ## Core Capabilities
 
 ### Interactive Prerequisite DAG Graph
+![AcademicFlow Prerequisite Graph](https://github.com/user-attachments/assets/6045321a-2d8b-4e2a-9e7b-60ee0e6eb08b)
+
 Visualizes curriculum structures as an interactive directed acyclic graph. Courses reflect real-time academic states: completed, active (ready), or blocked by unmet prerequisites. Includes cycle detection algorithms to prevent curriculum deadlocks.
 
 ### Semester Timeline & Gantt Schedule
 Renders course durations and milestones across semester weeks. Deadlines (exams, assignments, projects, tasks) appear as categorized badges directly on course tracks with countdowns and overdue indicators.
 
 ### AI Academic Advisor
-![AcademicFlow AI Advisor](https://github.com/user-attachments/assets/6b5bafb3-fc7b-44c6-923e-15579aeabce4)
+![AcademicFlow AI Advisor](https://github.com/user-attachments/assets/b097ffe1-fd7b-4854-869b-cb4d12c0d2e2)
 
 A real-time advisory chat assistant powered by Google Gemini with Server-Sent Events (SSE) streaming. The advisor automatically evaluates student prerequisites, critical bottlenecks, and imminent deadlines to recommend prioritized weekly study strategies. Includes multi-tier failover (`gemini-3.5-flash-lite` -> `gemini-3.1-flash-lite` -> `gemini-3.8-flash`) and transient error retries.
 
