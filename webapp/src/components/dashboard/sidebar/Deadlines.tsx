@@ -1,63 +1,99 @@
 import { useState } from "react"
+import { Plus } from "lucide-react"
 import { usePlan } from "../../../context/PlanContext"
+import { useError } from "../../../context/ErrorContext"
+import { deleteDeadline } from "../../../api/deadlines"
+import { DeadlineResponse } from "../../../types/deadline"
 import DeadlineCard from "./DeadlineCard"
 import AddDeadlineModal from "../../plan/AddDeadlineModal"
+import ConfirmDeleteModal from "../../ui/ConfirmDeleteModal"
 import Skeleton from "../../ui/Skeleton"
+import Button from "../../ui/Button"
 
 function Deadlines() {
-  const { deadlines, isLoadingDetails, refreshDetails } = usePlan()
-  const [isModalOpen, setIsModalOpen] = useState<boolean>(false)
+    const { deadlines, isLoadingDetails, refreshDetails } = usePlan()
+    const { showSuccess, showError } = useError()
+    const [isModalOpen, setIsModalOpen] = useState(false)
+    const [deletingDeadline, setDeletingDeadline] = useState<DeadlineResponse | null>(null)
+    const [isDeleting, setIsDeleting] = useState(false)
 
-  return (
-    <section className="bg-surface border border-dim rounded-xl p-3.5">
-      <div className="flex justify-between items-center mb-4">
-        <p className="font-mono text-[10px] uppercase tracking-widest text-sec">Deadlines</p>
+    const handleConfirmDelete = async () => {
+        if (!deletingDeadline) return
+        try {
+            setIsDeleting(true)
+            await deleteDeadline(deletingDeadline.id)
+            await refreshDetails()
+            showSuccess(`Deleted deadline "${deletingDeadline.title}".`)
+            setDeletingDeadline(null)
+        } catch {
+            showError("Failed to delete deadline.")
+        } finally {
+            setIsDeleting(false)
+        }
+    }
 
-        <button
-          type="button"
-          onClick={() => setIsModalOpen(true)}
-          className="flex items-center gap-1.5 border border-accent-amber/45 bg-accent-amber/10 text-accent-amber-light hover:bg-accent-amber/15 font-mono rounded-md px-2.5 py-1 text-[11px] font-medium leading-none shrink-0 whitespace-nowrap cursor-pointer transition-colors"
-        >
-          <span className="text-xs leading-none font-bold">
-            +
-          </span>
-          Add Deadline
-        </button>
-      </div>
+    return (
+        <section className="px-4 md:px-6 py-5 border-b border-rule">
+            <div className="flex items-baseline justify-between gap-3 mb-4 flex-wrap">
+                <h2 className="font-serif text-[22px] font-medium text-ink leading-tight">
+                    Upcoming deadlines
+                </h2>
 
-      {isLoadingDetails ? (
-        <div className="space-y-2">
-          {Array.from({ length: 3 }).map((_, index) => (
-            <Skeleton key={index} className="h-10 w-full" />
-          ))}
-        </div>
-      ) : deadlines.length === 0 ? (
-        <div className="py-8 text-center border border-dashed border-dim/60 rounded-xl bg-dim/5">
-          <p className="font-mono text-[10px] text-mut">No deadlines yet</p>
-        </div>
-      ) : (
-        <div className="space-y-0 max-h-[280px] overflow-y-auto pr-1 pb-0.5">
-          {deadlines.map((deadline, index) => (
-            <DeadlineCard
-              key={deadline.id}
-              type={deadline.type}
-              title={deadline.title}
-              due_date={deadline.due_date}
-              classroom={deadline.classroom}
-              isFirst={index === 0}
-            />
-          ))}
-        </div>
-      )}
+                <Button
+                    variant="primary"
+                    size="sm"
+                    fullWidth={false}
+                    onClick={() => setIsModalOpen(true)}
+                >
+                    <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                    Add Deadline
+                </Button>
+            </div>
 
-      {isModalOpen && (
-        <AddDeadlineModal
-          onClose={() => setIsModalOpen(false)}
-          onSuccess={refreshDetails}
-        />
-      )}
-    </section>
-  )
+            {isLoadingDetails ? (
+                <div className="space-y-3 border-t border-rule-strong pt-3">
+                    {Array.from({ length: 3 }).map((_, index) => (
+                        <Skeleton key={index} className="h-12 w-full" />
+                    ))}
+                </div>
+            ) : deadlines.length === 0 ? (
+                <div className="py-8 text-center border-t border-rule-strong">
+                    <p className="text-[13.5px] text-ink-secondary">
+                        No upcoming deadlines yet. Add an exam, project, or assignment to track it here.
+                    </p>
+                </div>
+            ) : (
+                <ul className="border-t border-rule-strong">
+                    {deadlines.map((deadline) => (
+                        <DeadlineCard
+                            key={deadline.id}
+                            deadline={deadline}
+                            onDelete={(d) => setDeletingDeadline(d)}
+                        />
+                    ))}
+                </ul>
+            )}
+
+            {isModalOpen && (
+                <AddDeadlineModal
+                    onClose={() => setIsModalOpen(false)}
+                    onSuccess={refreshDetails}
+                />
+            )}
+
+            {deletingDeadline && (
+                <ConfirmDeleteModal
+                    isOpen={!!deletingDeadline}
+                    title="Delete Deadline"
+                    description="This deadline will be permanently removed from your schedule and calendar exports."
+                    itemName={deletingDeadline.title}
+                    isDeleting={isDeleting}
+                    onClose={() => setDeletingDeadline(null)}
+                    onConfirm={handleConfirmDelete}
+                />
+            )}
+        </section>
+    )
 }
 
 export default Deadlines
