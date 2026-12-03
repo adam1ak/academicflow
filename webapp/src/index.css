@@ -1,100 +1,139 @@
 @import "tailwindcss";
 
-
 @theme {
-  --color-bg: #070709;
-  --color-card-bg: #141414;
-  --color-card-border: rgba(255, 255, 255, 0.08);
+  /* =========================================================
+     Swiss Monograph — Canonical Design Tokens (Light Mode)
+     ========================================================= */
+  --color-paper: #F6F5F2;
+  --color-surface: #FFFFFF;
+  --color-ink: #141414;
+  --color-ink-secondary: #4A4843;
+  --color-rule: #DAD7CF;
+  --color-rule-strong: #141414;
 
-  --color-input-bg: #1c1c1c;
-  --color-input-border: rgba(255, 255, 255, 0.10);
-  --color-input-focus: rgba(255, 255, 255, 0.28);
+  --color-accent: #B83A17;
+  --color-accent-hover: #9B3012;
+  --color-accent-soft: #FBF0EC;
 
-  --color-btn-blue: #1044c4;
-  --color-btn-blue-hover: #0e3ba8;
-  --color-btn-amber: #f59e0b;
+  --color-status-done: #1E6B42;
+  --color-status-done-bg: #ECF5F0;
+  --color-status-warn: #8A5808;
+  --color-status-warn-bg: #FAF3E3;
+  --color-status-danger: #AE2C29;
+  --color-status-danger-bg: #FCEEEE;
+  --color-status-info: #2B54A8;
+  --color-status-info-bg: #EEF3FC;
 
-  --color-text-primary: #f0f0f0;
-  --color-text-secondary: #888888;
-  --color-text-muted: #555555;
-  --color-link: #4a9eff;
+  /* Typography — Loaded via Google Fonts in index.html */
+  --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-sf: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
 
-  --font-sf: 'SF Pro Display', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-sans: "Geist", sans-serif;
-  --font-mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  /* =========================================================
+     Transitional Aliases (mapped to Swiss Monograph until Etaps 3–6)
+     ========================================================= */
+  --color-bg: #F6F5F2;
+  --color-card-bg: #FFFFFF;
+  --color-card-border: #DAD7CF;
+  --color-surface-hi: #FFFFFF;
+  --color-surface-progress: #DAD7CF;
 
-  --color-accent-blue: #4a7eff;
-  --color-accent-blue-glow: #60a5fa;
+  --color-input-bg: #FFFFFF;
+  --color-input-border: #C6C2B9;
+  --color-input-focus: #141414;
 
-  --color-accent-green: #22c55e;
-  --color-accent-green-glow: #4ade80;
+  --color-btn-blue: #141414;
+  --color-btn-blue-hover: #2B2B2B;
+  --color-btn-amber: #8A5808;
 
-  --color-accent-amber: #f59e0b;
-  --color-accent-amber-glow: #fbbf24;
+  --color-text-primary: #141414;
+  --color-text-secondary: #4A4843;
+  --color-text-muted: #5C5954;
+  --color-link: #B83A17;
 
-  --color-accent-amber-light: #fcd34d;
-  --color-accent-amber-light-glow: #fef08a;
+  --color-pri: #141414;
+  --color-sec: #4A4843;
+  --color-mut: #5C5954;
+  --color-dim: #DAD7CF;
+  --color-hi: #141414;
+  --color-hint-bg: #FBF0EC;
+  --color-hint-border: #B83A17;
+  --color-hint-text: #B83A17;
+  --color-blue-glow: #FBF0EC;
+  --color-blue-soft: #B83A17;
+  --shadow-avatar: 0 0 0 1px #141414;
 
-  --color-accent-red: #ef4444;
-  --color-accent-red-glow: #f87171;
+  /* Plan & semantic accents (high-contrast print-safe values) */
+  --color-accent-blue: #2B54A8;
+  --color-accent-blue-glow: #2B54A8;
+  --color-accent-green: #1E6B42;
+  --color-accent-green-glow: #1E6B42;
+  --color-accent-amber: #8A5808;
+  --color-accent-amber-glow: #8A5808;
+  --color-accent-amber-light: #8A5808;
+  --color-accent-amber-light-glow: #8A5808;
+  --color-accent-red: #AE2C29;
+  --color-accent-red-glow: #AE2C29;
+  --color-accent-purple: #5B43A8;
+  --color-accent-purple-glow: #5B43A8;
+  --color-accent-pink: #A6336B;
+  --color-accent-pink-glow: #A6336B;
+  --color-accent-teal: #1B6B6B;
+  --color-accent-teal-glow: #1B6B6B;
 
-  --color-accent-purple: #a78bfa;
-  --color-accent-purple-glow: #c084fc;
+  /* Course status tokens */
+  --color-status-ready-bg: #F6F5F2;
+  --color-status-ready-border: #141414;
+  --color-status-ready-text: #141414;
 
-  --color-accent-pink: #ec4899;
-  --color-accent-pink-glow: #f472b6;
+  --color-status-blocked-bg: #F6F5F2;
+  --color-status-blocked-border: #75716A;
+  --color-status-blocked-text: #4A4843;
 
-  --color-accent-teal: #2dd4bf;
-  --color-accent-teal-glow: #99f6e4;
-
-  --color-surface-hi: #111116;
-  --color-hint-bg: #4A7EFF14;
-  --color-hint-border: #4A7EFF38;
-  --color-hint-text: #93c5fd;
-
-  --color-surface: #0d0d10;
-  --color-pri: #e2e8f0;
-  --color-sec: #64748b;
-  --color-mut: #334155;
-  --color-dim: rgba(255, 255, 255, 0.07);
-  --color-hi: rgba(255, 255, 255, 0.14);
-  --color-blue-glow: rgba(74, 126, 255, 0.18);
-  --color-blue-soft: #93c5fd;
-  --color-surface-progress: #1a1a22;
-  --shadow-avatar: 0 0 0 2px rgba(74, 126, 255, 0.3);
-
-  --color-status-ready-bg: rgba(15, 28, 70, 0.8);
-  --color-status-ready-border: #2563eb;
-  --color-status-ready-text: #60a5fa;
-
-  --color-status-blocked-bg: rgba(20, 20, 26, 0.8);
-  --color-status-blocked-border: #2d2d35;
-  --color-status-blocked-text: #52525b;
-
-  --color-status-completed-bg: rgba(5, 46, 22, 0.8);
-  --color-status-completed-border: #16a34a;
-  --color-status-completed-text: #4ade80;
+  --color-status-completed-bg: #ECF5F0;
+  --color-status-completed-border: #1E6B42;
+  --color-status-completed-text: #1E6B42;
 }
 
 @layer base {
-  @media (min-width: 1280px) {
-    html {
-      font-size: 110%;
-    }
+  html {
+    color-scheme: light;
+    background-color: var(--color-paper);
+    color: var(--color-ink);
   }
 
   body {
-    @apply bg-bg text-text-primary font-sans antialiased;
+    @apply bg-paper text-ink font-sans antialiased;
+    font-size: 14px;
+    line-height: 1.5;
+    caret-color: var(--color-accent);
+  }
+
+  ::selection {
+    background-color: var(--color-accent-soft);
+    color: var(--color-ink);
   }
 
   button {
-    cursor: pointer
+    cursor: pointer;
+  }
+
+  a {
+    text-underline-offset: 3px;
   }
 }
 
+/* Tabular numerals helper for numeric data */
+.font-mono,
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Scrollbar themed to warm paper */
 ::-webkit-scrollbar {
-  width: 4px;
-  height: 4px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
@@ -102,15 +141,22 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 4px;
+  background: #C9C5BC;
+  border-radius: 2px;
 }
 
+::-webkit-scrollbar-thumb:hover {
+  background: #A8A398;
+}
+
+/* Active navigation indicator */
 .nav-active {
-  background-color: #4a7eff2e;
-  color: var(--color-blue-soft);
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: inset 0 -2px 0 var(--color-accent);
 }
 
+/* Flat top rules for transitional stat cards (removed in Etap 3) */
 .stat-bar {
   position: absolute;
   top: 0;
@@ -118,26 +164,11 @@
   right: 0;
   height: 2px;
 }
-
-.stat-bar-green {
-  background: linear-gradient(90deg, rgba(34, 197, 94, 0.27), rgba(34, 197, 94, 0.1), transparent);
-}
-
-.stat-bar-blue {
-  background: linear-gradient(90deg, rgba(74, 126, 255, 0.27), rgba(74, 126, 255, 0.1), transparent);
-}
-
-.stat-bar-purple {
-  background: linear-gradient(90deg, rgba(167, 139, 250, 0.27), rgba(167, 139, 250, 0.1), transparent);
-}
-
-.stat-bar-amber {
-  background: linear-gradient(90deg, rgba(245, 158, 11, 0.27), rgba(245, 158, 11, 0.1), transparent);
-}
-
-.stat-bar-red {
-  background: linear-gradient(90deg, rgba(239, 68, 68, 0.27), rgba(239, 68, 68, 0.1), transparent);
-}
+.stat-bar-green { background: var(--color-status-done); }
+.stat-bar-blue { background: var(--color-ink); }
+.stat-bar-purple { background: var(--color-accent-purple); }
+.stat-bar-amber { background: var(--color-status-warn); }
+.stat-bar-red { background: var(--color-accent); }
 
 .panel-full-screen {
   position: fixed !important;
@@ -146,181 +177,133 @@
   border-radius: 0 !important;
 }
 
+/* Form primitives (Swiss sharp 2px) */
 .af-label {
-  color: var(--color-sec);
-  font-family: var(--font-mono);
-  font-size: 9px;
-  text-transform: uppercase;
+  color: var(--color-ink-secondary);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
   margin-bottom: 6px;
-  letter-spacing: .09em;
 }
 
 .input-af {
   width: 100%;
-  background-color: var(--color-card-bg);
-  border: 1px solid var(--color-dim);
-  border-radius: 6px;
-  padding: 9px 12px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--color-pri);
-  transition: border-color .15s;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-input-border);
+  border-radius: 2px;
+  padding: 9px 11px;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  color: var(--color-ink);
+  transition: border-color 120ms ease-out;
   outline: none;
 }
 
 .input-af-error {
   width: 100%;
-  background-color: var(--color-card-bg);
-  border: 1px solid var(--color-accent-red);
-  border-radius: 6px;
-  padding: 9px 12px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--color-pri);
-  transition: border-color .15s;
+  background-color: var(--color-status-danger-bg);
+  border: 1px solid var(--color-status-danger);
+  border-radius: 2px;
+  padding: 9px 11px;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  color: var(--color-ink);
+  transition: border-color 120ms ease-out;
   outline: none;
 }
 
-.input-af::placeholder {
-  color: var(--color-mut);
+.input-af::placeholder,
+.input-af-error::placeholder {
+  color: #6B6760;
 }
 
 .input-af:focus {
-  border: 1px solid var(--color-hi);
+  border-color: var(--color-ink);
 }
 
+/* Modal overlay & sharp container */
 .modal-overlay {
-  @apply flex items-center justify-center p-4 fixed inset-0 z-99 bg-black/65 backdrop-blur-xs;
+  @apply flex items-center justify-center p-4 fixed inset-0 z-50 bg-ink/40;
 }
 
 .modal-container {
-  @apply flex flex-col bg-surface-hi border border-hi rounded-2xl max-w-full w-[420px] overflow-hidden;
+  @apply flex flex-col bg-surface border border-rule-strong rounded-[2px] max-w-full w-[440px] overflow-hidden shadow-lg;
 }
 
-/* Gantt Chart Styles */
+/* Gantt Chart Styles (Light Swiss Monograph) */
 .gantt-row {
-  transition: opacity 0.15s ease, background-color 0.15s ease;
+  transition: opacity 120ms ease-out, background-color 120ms ease-out;
   padding-left: 8px;
   padding-right: 8px;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
 }
 
 .gantt-container:not(.gantt-has-selection) .gantt-row:hover {
-  background-color: rgba(255, 255, 255, 0.02);
-}
-
-.gantt-container:not(.gantt-has-selection) .gantt-row:hover .gantt-row-name {
-  color: #ffffff !important;
+  background-color: var(--color-paper);
 }
 
 .gantt-row.selected {
-  background-color: rgba(255, 255, 255, 0.035);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
-}
-
-.gantt-row.selected .gantt-row-name {
-  color: #ffffff !important;
-}
-
-.gantt-container:not(.gantt-has-selection) .gantt-row:hover .gantt-bar-status-ready {
-  border-color: rgba(96, 165, 250, 0.6) !important;
-  box-shadow: 0 0 10px rgba(59, 130, 246, 0.25);
-}
-
-.gantt-container:not(.gantt-has-selection) .gantt-row:hover .gantt-bar-status-completed {
-  border-color: rgba(74, 222, 128, 0.6) !important;
-  box-shadow: 0 0 10px rgba(34, 197, 94, 0.25);
-}
-
-.gantt-container:not(.gantt-has-selection) .gantt-row:hover .gantt-bar-status-blocked {
-  border-color: rgba(161, 161, 170, 0.4) !important;
+  background-color: var(--color-accent-soft);
 }
 
 .gantt-deadline-marker {
-  transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+  transition: transform 120ms ease-out, opacity 120ms ease-out;
 }
 
 .gantt-deadline-marker:hover {
-  transform: translate(-50%, -50%) rotate(45deg) scale(1.3);
-  box-shadow: 0 0 8px currentColor;
+  transform: translate(-50%, -50%) rotate(45deg) scale(1.25);
 }
 
 @keyframes skeleton-pulse {
-
-  0%,
-  100% {
-    opacity: 1;
-  }
-
-  50% {
-    opacity: 0.35;
-  }
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
 }
 
 .skeleton-pulse {
-  animation: skeleton-pulse 1.6s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  animation: skeleton-pulse 1.5s ease-in-out infinite;
 }
 
-@keyframes toastSlideFadeIn {
+@keyframes toastSlideIn {
   from {
     opacity: 0;
-    transform: translateY(-10px) scale(0.98);
-    filter: blur(4px);
+    transform: translateY(6px);
   }
-
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
-    filter: blur(0);
+    transform: translateY(0);
+  }
+}
+
+@keyframes toastSlideOut {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(4px);
   }
 }
 
 .animate-toast-in {
-  animation: toastSlideFadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-@keyframes toastProgressBorder {
-  from {
-    stroke-dashoffset: 1000;
-  }
-
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-.toast-progress-rect {
-  stroke-dasharray: 1000;
-  stroke-dashoffset: 1000;
-  animation-name: toastProgressBorder;
-  animation-timing-function: linear;
-  animation-fill-mode: forwards;
-  will-change: stroke-dashoffset;
-}
-
-@keyframes toastSlideFadeOut {
-  from {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-    filter: blur(0);
-  }
-
-  to {
-    opacity: 0;
-    transform: translateY(-10px) scale(0.95);
-    filter: blur(4px);
-  }
+  animation: toastSlideIn 160ms ease-out forwards;
 }
 
 .animate-toast-out {
-  animation: toastSlideFadeOut 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: toastSlideOut 140ms ease-out forwards;
 }
 
-/* wcag tab focus ring */
+/* WCAG 2.2 AA visible focus ring */
 :focus-visible {
-  outline: 2px solid var(--color-blue-soft) !important;
+  outline: 2px solid var(--color-accent) !important;
   outline-offset: 2px !important;
-  box-shadow: 0 0 0 4px rgba(74, 126, 255, 0.25) !important;
-  border-radius: 6px;
+}
+
+/* Global prefers-reduced-motion compliance */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
