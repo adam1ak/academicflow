@@ -1,15 +1,14 @@
 import { useEffect, useMemo, useState } from "react"
-import { usePlan } from "../../context/PlanContext"
-import { PillVariant } from "../../hooks/useStatusStyles"
-import PillTab from "../ui/PillTab"
-import InputField from "../ui/InputField"
-import DeadlineCard from "../dashboard/sidebar/DeadlineCard"
-import ModalOverlay from "../ui/ModalOverlay"
-import { createDeadline } from "../../api/deadlines"
-
+import { X } from "lucide-react"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 import { zodResolver } from "@hookform/resolvers/zod"
+import { usePlan } from "../../context/PlanContext"
+import PillTab from "../ui/PillTab"
+import InputField from "../ui/InputField"
+import ModalOverlay from "../ui/ModalOverlay"
+import Button from "../ui/Button"
+import { createDeadline } from "../../api/deadlines"
 
 interface AddDeadlineModalProps {
     onClose: () => void
@@ -18,33 +17,45 @@ interface AddDeadlineModalProps {
 
 const ENGLISH_MONTHS = [
     "January", "February", "March", "April", "May", "June",
-    "July", "August", "September", "October", "November", "December"
+    "July", "August", "September", "October", "November", "December",
 ]
 
 const currentYear = new Date().getFullYear()
-const deadlineSchema = z.object({
-    title: z.string().min(1, "Event title is required").max(100),
-    classroom: z.string(),
-    type: z.enum(["assignment", "exam", "project", "task"]),
-    monthIndex: z.number(),
-    day: z.number().gte(1, "Day must be at least 1"),
-    time: z.string().regex(/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/, "Invalid time format")
-}).refine((data) => {
-    const maxDays = new Date(currentYear, data.monthIndex + 1, 0).getDate()
-    return data.day <= maxDays
-}, {
-    message: "Invalid day for the selected month",
-    path: ["day"]
-})
+const deadlineSchema = z
+    .object({
+        title: z.string().min(1, "Event title is required").max(100),
+        classroom: z.string(),
+        type: z.enum(["assignment", "exam", "project", "task"]),
+        monthIndex: z.number(),
+        day: z.number({ error: "Enter a valid day" }).gte(1, "Day must be at least 1").lte(31, "Day cannot exceed 31"),
+        time: z.string().regex(/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/, "Invalid time format"),
+    })
+    .refine(
+        (data) => {
+            const maxDays = new Date(currentYear, data.monthIndex + 1, 0).getDate()
+            return data.day <= maxDays
+        },
+        {
+            message: "Invalid day for the selected month",
+            path: ["day"],
+        }
+    )
 
 type DeadlineFormData = z.infer<typeof deadlineSchema>
 
 function AddDeadlineModal({ onClose, onSuccess }: AddDeadlineModalProps) {
     const { activePlanId } = usePlan()
-    const [apiError, setApiError] = useState<string>("")
-    const [isSubmitting, setIsSubmitting] = useState<boolean>(false)
+    const [apiError, setApiError] = useState("")
+    const [isSubmitting, setIsSubmitting] = useState(false)
 
-    const { register, handleSubmit, setValue, watch, reset, formState: { errors } } = useForm<DeadlineFormData>({
+    const {
+        register,
+        handleSubmit,
+        setValue,
+        watch,
+        reset,
+        formState: { errors },
+    } = useForm<DeadlineFormData>({
         resolver: zodResolver(deadlineSchema),
         defaultValues: {
             title: "",
@@ -52,15 +63,13 @@ function AddDeadlineModal({ onClose, onSuccess }: AddDeadlineModalProps) {
             type: "assignment",
             monthIndex: new Date().getMonth(),
             day: new Date().getDate(),
-            time: "12:00"
-        }
+            time: "12:00",
+        },
     })
 
     const watchedType = watch("type")
     const watchedMonth = watch("monthIndex")
     const watchedDay = watch("day")
-    const watchedTitle = watch("title")
-    const watchedClassroom = watch("classroom")
     const watchedTime = watch("time")
 
     useEffect(() => {
@@ -69,19 +78,15 @@ function AddDeadlineModal({ onClose, onSuccess }: AddDeadlineModalProps) {
     }, [reset])
 
     const assembledIsoDate = useMemo(() => {
-        const [ hours, minutes ] = (watchedTime || "12:00").split(":")
-
+        const [hours, minutes] = (watchedTime || "12:00").split(":")
         const today = new Date()
-        let targetDate = new Date(currentYear, watchedMonth, watchedDay || 1)
-
+        let targetDate = new Date(currentYear, watchedMonth, Math.max(1, watchedDay || 1))
         if (targetDate < today && targetDate.toDateString() !== today.toDateString()) {
-            targetDate = new Date(currentYear + 1, watchedMonth, watchedDay || 1)
+            targetDate = new Date(currentYear + 1, watchedMonth, Math.max(1, watchedDay || 1))
         }
-
         const year = targetDate.getFullYear()
         const monthStr = String(targetDate.getMonth() + 1).padStart(2, "0")
         const dayStr = String(targetDate.getDate()).padStart(2, "0")
-
         return `${year}-${monthStr}-${dayStr}T${hours}:${minutes}:00`
     }, [watchedMonth, watchedDay, watchedTime])
 
@@ -90,77 +95,66 @@ function AddDeadlineModal({ onClose, onSuccess }: AddDeadlineModalProps) {
             setApiError("Active plan context missing")
             return
         }
-
         setIsSubmitting(true)
         setApiError("")
-
         try {
             await createDeadline({
                 title: data.title.trim(),
                 type: data.type,
                 due_date: assembledIsoDate,
                 classroom: data.classroom.trim() || null,
-                plan_id: activePlanId
+                plan_id: activePlanId,
             })
-
             onSuccess()
             onClose()
-        } catch (error: any) {
-            const backendError = error.response?.data?.detail
-            setApiError(backendError || "Api error")
+        } catch (error: unknown) {
+            const detail = (error as { response?: { data?: { detail?: string } } })?.response?.data?.detail
+            setApiError(detail || "Failed to add deadline")
         } finally {
             setIsSubmitting(false)
         }
     }
 
     return (
-        <ModalOverlay onClose={onClose} ariaLabel="Add deadline">
-            <form onSubmit={handleSubmit(onSubmitForm)} className="flex flex-col h-full overflow-hidden">
-                <div className="flex items-start justify-between border-b border-dim shrink-0 px-6 p-4">
-                    <div>
-                        <p className="text-sm tracking-tight text-slate-100 font-semibold">Add Deadline</p>
-                        <p className="font-mono text-[10px] text-sec">New event · semester timeline
-                        </p>
-                    </div>
+        <ModalOverlay onClose={onClose} ariaLabel="Add Deadline">
+            <form onSubmit={handleSubmit(onSubmitForm)} noValidate className="flex flex-col max-h-[90dvh] overflow-hidden">
+                <div className="flex items-center justify-between border-b border-rule bg-paper shrink-0 px-5 py-3.5">
+                    <h2 className="font-serif text-[20px] font-medium text-ink">Add Deadline</h2>
                     <button
                         type="button"
                         aria-label="Close modal"
                         onClick={onClose}
                         disabled={isSubmitting}
-                        className="w-7 h-7 flex items-center justify-center text-sec hover:text-pri leading-none transition-colors cursor-pointer"
-                    >✕</button>
+                        className="p-1 text-ink-secondary hover:text-ink transition-colors"
+                    >
+                        <X className="w-4 h-4" aria-hidden="true" />
+                    </button>
                 </div>
 
-                <div className="flex-1 overflow-y-auto px-6 py-6 space-y-4">
-                    <div className="flex gap-3 w-full">
-                        <div className="flex-1">
-                            <InputField
-                                id="deadline-title"
-                                label="event title"
-                                placeholder="e.g. ML Assignment"
-                                hasError={!!errors.title}
-                                {...register("title")}
-                            />
-                        </div>
-
-                        <div className="flex-1">
-                            <InputField
-                                id="classroom"
-                                label="classroom"
-                                placeholder="e.g. Room 452"
-                                {...register("classroom")}
-                            />
-                        </div>
+                <div className="flex-1 overflow-y-auto px-5 py-5 space-y-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <InputField
+                            id="deadline-title"
+                            label="Event title"
+                            placeholder="e.g. Algorithms Midterm"
+                            errorMessage={errors.title?.message}
+                            {...register("title")}
+                        />
+                        <InputField
+                            id="classroom"
+                            label="Location / Room"
+                            placeholder="e.g. Room C-204"
+                            {...register("classroom")}
+                        />
                     </div>
 
-                    <div className="flex flex-col gap-1.5">
-                        <label className="af-label">Event type</label>
-                        <div className="flex gap-3">
+                    <div className="mb-4">
+                        <span className="af-label block">Event type</span>
+                        <div className="flex flex-wrap gap-2">
                             {(["assignment", "exam", "project", "task"] as const).map((item) => (
                                 <PillTab
                                     key={item}
                                     label={item}
-                                    variant={item as PillVariant}
                                     isActive={watchedType === item}
                                     onClick={() => setValue("type", item)}
                                 />
@@ -168,80 +162,72 @@ function AddDeadlineModal({ onClose, onSuccess }: AddDeadlineModalProps) {
                         </div>
                     </div>
 
-                    <div className="flex gap-3">
-                        <div className="flex flex-col flex-[1.5]">
-                            <label htmlFor="month-select" className="af-label">month</label>
+                    <div className="grid grid-cols-3 gap-3">
+                        <div className="flex flex-col mb-4">
+                            <label htmlFor="month-select" className="af-label">
+                                Month
+                            </label>
                             <select
                                 id="month-select"
-                                className="input-af capitalize cursor-pointer"
+                                className="input-af cursor-pointer"
                                 {...register("monthIndex", { valueAsNumber: true })}
                             >
                                 {ENGLISH_MONTHS.map((m, idx) => (
-                                    <option key={m} value={idx} className="bg-surface-hi text-pri">
+                                    <option key={m} value={idx}>
                                         {m}
                                     </option>
                                 ))}
                             </select>
                         </div>
-                        <div className="flex-1">
-                            <InputField
-                                id="deadline-day"
-                                label="day"
-                                type="number"
-                                placeholder="e.g. 15"
-                                hasError={!!errors.day}
-                                {...register("day", { valueAsNumber: true })}
-                            />
-                        </div>
-                        <div className="flex-1">
-                            <InputField
-                                id="deadline-time"
-                                label="time"
-                                type="time"
-                                hasError={!!errors.time}
-                                {...register("time")}
-                            />
-                        </div>
-                    </div>
 
-                    <div className="bg-[#0a0a0c] px-2.5 py-3 border border-dim rounded-lg">
-                        <p className="font-mono text-[9px] uppercase tracking-wider text-mut mb-2 select-none">Preview {new Date().getFullYear()}</p>
-                        <DeadlineCard
-                            type={watchedType}
-                            due_date={assembledIsoDate}
-                            title={watchedTitle || "Untitled Event"}
-                            classroom={watchedClassroom || "General"}
-                            isFirst={true}
+                        <InputField
+                            id="deadline-day"
+                            label="Day"
+                            type="number"
+                            min={1}
+                            max={31}
+                            errorMessage={errors.day?.message}
+                            {...register("day", { valueAsNumber: true })}
+                        />
+
+                        <InputField
+                            id="deadline-time"
+                            label="Time"
+                            type="time"
+                            errorMessage={errors.time?.message}
+                            {...register("time")}
                         />
                     </div>
 
-
                     {apiError && (
-                        <div className="p-2.5 bg-accent-red/10 border border-accent-red/30 rounded-lg">
-                            <p className="text-accent-red font-mono text-[10px] text-center leading-normal">{apiError}</p>
+                        <div
+                            role="alert"
+                            className="p-3 border border-status-danger border-l-[3px] bg-status-danger-bg text-status-danger text-[13px] rounded-[2px]"
+                        >
+                            {apiError}
                         </div>
                     )}
                 </div>
 
-                <div className="flex font-sf border-t border-dim shrink-0 gap-2 px-6 py-4">
-                    <button
-                        type="button"
+                <div className="flex justify-end gap-2 border-t border-rule bg-paper shrink-0 px-5 py-3">
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        fullWidth={false}
                         onClick={onClose}
                         disabled={isSubmitting}
-                        className="flex-1 py-2.5 rounded-lg border border-dim text-sec text-sm outline-none hover:border-white/20 hover:text-pri transition-colors cursor-pointer">
-                        Cancel
-                    </button>
-
-                    <button
-                        type="submit"
-                        disabled={isSubmitting}
-                        className={`flex-1 py-2.5 rounded-lg border border-dim text-white text-sm font-semibold transition-colors outline-none ${isSubmitting
-                            ? "bg-btn-amber/50 text-white/50 cursor-not-allowed border-dim/50"
-                            : "bg-btn-amber/80 hover:bg-btn-amber/95 cursor-pointer"
-                            }`}
                     >
-                        {isSubmitting ? "Adding..." : "Add Deadline"}
-                    </button>
+                        Cancel
+                    </Button>
+                    <Button
+                        type="submit"
+                        variant="primary"
+                        size="sm"
+                        fullWidth={false}
+                        disabled={isSubmitting}
+                    >
+                        {isSubmitting ? "Adding…" : "Add Deadline"}
+                    </Button>
                 </div>
             </form>
         </ModalOverlay>

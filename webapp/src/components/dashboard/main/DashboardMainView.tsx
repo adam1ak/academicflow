@@ -3,10 +3,21 @@ import Deadlines from "../sidebar/Deadlines"
 import WeeklyLoad from "../sidebar/WeeklyLoad"
 import AlertsPanel from "../sidebar/AlertsPanel"
 import ScheduleHealth from "../sidebar/ScheduleHealth"
+import { EmptyPlansState } from "../EmptyPlansState"
 import { useDashboardView } from "../../../context/DashboardViewContext"
+import { usePlan } from "../../../context/PlanContext"
 
 function DashboardMainView() {
     const { activeView } = useDashboardView()
+    const { plans, isLoading } = usePlan()
+
+    if (!isLoading && plans.length === 0) {
+        return (
+            <main className="min-h-full bg-paper">
+                <EmptyPlansState />
+            </main>
+        )
+    }
 
     if (activeView === "timeline") {
         return (

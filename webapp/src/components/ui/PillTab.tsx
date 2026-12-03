@@ -1,24 +1,23 @@
-import { useStatusStyles, PillVariant } from "../../hooks/useStatusStyles";
+import { PillVariant } from "../../hooks/useStatusStyles"
 
 interface PillTabProps {
-    label: string;
-    variant: PillVariant;
-    isActive?: boolean;
-    onClick?: () => void;
+    label: string
+    variant?: PillVariant
+    isActive?: boolean
+    onClick?: () => void
 }
 
-function PillTab({ label, variant, isActive = false, onClick }: PillTabProps) {
-    const { getStyles } = useStatusStyles()
-
-
-    const currentStyle = getStyles(variant).pill
-    const inactiveStyle = `border-dim bg-dim/23 text-sec hover:bg-dim/55`;
-    
+function PillTab({ label, isActive = false, onClick }: PillTabProps) {
     return (
         <button
             type="button"
             onClick={onClick}
-            className={`capitalize px-3 py-1 border rounded-2xl transition-colors text-[10px] ${isActive ? currentStyle : inactiveStyle}`}
+            aria-pressed={isActive}
+            className={`capitalize px-3 py-1.5 border rounded-[2px] text-[12.5px] font-medium transition-colors ${
+                isActive
+                    ? "border-rule-strong bg-surface text-ink shadow-[inset_2px_0_0_var(--color-accent)]"
+                    : "border-rule bg-paper text-ink-secondary hover:border-ink hover:text-ink"
+            }`}
         >
             {label}
         </button>
